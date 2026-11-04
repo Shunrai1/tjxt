@@ -35,6 +35,7 @@ public class PageDTO<T> {
         return new PageDTO<>(page.getTotal(), page.getPages(), CollUtils.emptyList());
     }
 
+    //将mybatis-plus的page转换为PageDTO
     public static <T> PageDTO<T> of(Page<T> page) {
         if(page == null){
             return new PageDTO<>();
