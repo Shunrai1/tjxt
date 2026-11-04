@@ -38,7 +38,7 @@ public class PageQuery {
 
     public <T> Page<T> toMpPage(OrderItem ... orderItems) {
         Page<T> page = new Page<>(pageNo, pageSize);
-        // 是否手动指定排序方式
+        // 根据传参决定是否手动指定排序方式
         if (orderItems != null && orderItems.length > 0) {
             for (OrderItem orderItem : orderItems) {
                 page.addOrder(orderItem);
