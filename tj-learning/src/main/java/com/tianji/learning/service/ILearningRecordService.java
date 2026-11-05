@@ -1,0 +1,20 @@
+package com.tianji.learning.service;
+
+import com.tianji.api.dto.leanring.LearningLessonDTO;
+import com.tianji.learning.domain.dto.LearningRecordFormDTO;
+import com.tianji.learning.entity.LearningRecord;
+import com.baomidou.mybatisplus.extension.service.IService;
+
+/**
+ * <p>
+ * 学习记录表 服务类
+ * </p>
+ *
+ * @author shunrai
+ * @since 2026-11-04
+ */
+public interface ILearningRecordService extends IService<LearningRecord> {
+    LearningLessonDTO queryLearningRecordByCourse(Long courseId);
+
+    void addLearningRecord(LearningRecordFormDTO formDTO);
+}
