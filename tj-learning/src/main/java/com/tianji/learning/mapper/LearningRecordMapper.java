@@ -1,7 +1,7 @@
 package com.tianji.learning.mapper;
 
 import com.tianji.api.dto.IdAndNumDTO;
-import com.tianji.learning.entity.LearningRecord;
+import com.tianji.learning.domain.po.LearningRecord;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 

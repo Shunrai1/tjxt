@@ -21,7 +21,7 @@ import com.tianji.learning.domain.vo.LearningLessonVO;
 //import com.tianji.learning.domain.vo.LearningPlanVO;
 import com.tianji.learning.domain.vo.LearningPlanPageVO;
 import com.tianji.learning.domain.vo.LearningPlanVO;
-import com.tianji.learning.entity.LearningRecord;
+import com.tianji.learning.domain.po.LearningRecord;
 import com.tianji.learning.enums.LessonStatus;
 import com.tianji.learning.enums.PlanStatus;
 import com.tianji.learning.mapper.LearningLessonMapper;
@@ -86,6 +86,17 @@ public class LearningLessonServiceImpl extends ServiceImpl<LearningLessonMapper,
         }
         // 3.批量新增
         saveBatch(list);
+    }
+
+    @Override
+    @Transactional
+    public void removeUserLessons(Long userId, List<Long> courseIds) {
+        // 根据userId和courseIds，将课程从课表中直接删除
+        LambdaQueryWrapper<LearningLesson> wrapper = new QueryWrapper<LearningLesson>()
+                .lambda()
+                .eq(LearningLesson::getUserId, userId)
+                .in(LearningLesson::getCourseId, courseIds);
+        remove(wrapper);
     }
 
     @Override
