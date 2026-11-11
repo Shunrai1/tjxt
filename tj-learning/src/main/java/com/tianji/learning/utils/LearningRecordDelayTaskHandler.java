@@ -18,8 +18,11 @@ import javax.annotation.PreDestroy;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.DelayQueue;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Component
@@ -32,14 +35,29 @@ public class LearningRecordDelayTaskHandler {
     private final DelayQueue<DelayTask<RecordTaskData>> queue = new DelayQueue<>();
     private final static String RECORD_KEY_TEMPLATE = "learning:record:{}";
     private static volatile boolean begin = true;
+    // 核心线程数与CPU核数保持一致
+    private final static int CORE_COUNT = Runtime.getRuntime().availableProcessors();
+    // 消费延迟任务的专用线程池
+    private final ExecutorService executorService = new ThreadPoolExecutor(
+            CORE_COUNT,
+            CORE_COUNT,
+            1,
+            TimeUnit.MINUTES,
+            new ArrayBlockingQueue<>(CORE_COUNT),
+            r -> new Thread(r, "learning-record-delay-task-consumer")
+    );
 
     @PostConstruct
     public void init(){
-        CompletableFuture.runAsync(this::handleDelayTask);
+        // 启动CORE_COUNT个消费者线程，并行消费延迟队列
+        for (int i = 0; i < CORE_COUNT; i++) {
+            executorService.submit(this::handleDelayTask);
+        }
     }
     @PreDestroy
     public void destroy(){
         begin = false;
+        executorService.shutdown();
         log.debug("延迟任务停止执行！");
     }
 
