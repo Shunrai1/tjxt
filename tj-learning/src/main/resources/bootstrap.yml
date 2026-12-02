@@ -11,6 +11,8 @@ spring:
     nacos:
       config:
         file-extension: yaml
+        username: ${NACOS_USERNAME:nacos} # nacos鉴权账号
+        password: ${NACOS_PASSWORD:nacos} # nacos鉴权密码
         shared-configs: # 共享配置
           - data-id: shared-spring.yaml # 共享spring配置
             refresh: false
@@ -23,6 +25,8 @@ spring:
           - data-id: shared-feign.yaml # 共享feign配置
             refresh: false
           - data-id: shared-mq.yaml # 共享mq配置
+            refresh: false
+          - data-id: shared-xxljob.yaml # 共享xxl-job配置
             refresh: false
 tj:
   swagger:
