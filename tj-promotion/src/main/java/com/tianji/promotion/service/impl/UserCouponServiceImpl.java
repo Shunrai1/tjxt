@@ -18,6 +18,8 @@ import com.tianji.promotion.mapper.UserCouponMapper;
 import com.tianji.promotion.service.IExchangeCodeService;
 import com.tianji.promotion.service.IUserCouponService;
 import com.tianji.promotion.utils.CodeUtil;
+import com.tianji.promotion.utils.MyLock;
+import com.tianji.promotion.utils.MyLockType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.aop.framework.AopContext;
 import org.springframework.stereotype.Service;
@@ -61,10 +63,8 @@ public class UserCouponServiceImpl extends ServiceImpl<UserCouponMapper, UserCou
         Long userId = UserContext.getUser();
         // 4.校验并生成用户券
         // 4.校验并生成用户券
-        synchronized(userId.toString().intern()){ // 这里加锁，这样锁在事务之外
             IUserCouponService userCouponService = (IUserCouponService) AopContext.currentProxy();
            userCouponService.checkAndCreateUserCoupon(coupon, userId, (Long) null);
-        }
     }
 
     private void saveUserCoupon(Coupon coupon, Long userId) {
@@ -85,6 +85,7 @@ public class UserCouponServiceImpl extends ServiceImpl<UserCouponMapper, UserCou
         save(uc);
     }
 
+    @MyLock(name = "userCoupon:checkAndCreateUserCoupon",lockType = MyLockType.RE_ENTRANT_LOCK)
     @Override
     @Transactional // 这里进事务，同时，事务方法一定要public修饰
     public void checkAndCreateUserCoupon(Coupon coupon, Long userId, Long serialNum){
